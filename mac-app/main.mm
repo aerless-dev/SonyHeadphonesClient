@@ -2,6 +2,7 @@
 // Everything runs on the main thread (libmdr's macOS Bluetooth backend delivers via the main run loop).
 #import <Cocoa/Cocoa.h>
 #import <WebKit/WebKit.h>
+#import <CoreAudio/CoreAudio.h>
 #include <mdr-c/Headphones.h>
 #include <mdr-c/Connection.h>
 #include <mdr-bt/ConnectionMacOS.h>
@@ -70,6 +71,26 @@ static std::string Humanize(std::string key)
     std::string o; bool ws = true;
     for (char c : key) { if (c == '_') { o += ' '; ws = true; continue; } o += (char)(ws ? toupper((unsigned char)c) : tolower((unsigned char)c)); ws = false; }
     return o;
+}
+
+
+// These headphones take their volume from the device that is playing (absolute volume), so changing only the
+// headphone setting snaps back. When the Mac is playing to them, move the Mac's output volume as well.
+static void SetMacVolumeIfOutput(const std::string& devName, double frac)
+{
+    if (devName.empty()) return;
+    AudioObjectPropertyAddress a = {kAudioHardwarePropertyDefaultOutputDevice, kAudioObjectPropertyScopeGlobal, kAudioObjectPropertyElementMain};
+    AudioDeviceID d = 0; UInt32 sz = sizeof d;
+    if (AudioObjectGetPropertyData(kAudioObjectSystemObject, &a, 0, nullptr, &sz, &d) != noErr || !d) return;
+    AudioObjectPropertyAddress na = {kAudioObjectPropertyName, kAudioObjectPropertyScopeGlobal, kAudioObjectPropertyElementMain};
+    CFStringRef nm = nullptr; sz = sizeof nm;
+    if (AudioObjectGetPropertyData(d, &na, 0, nullptr, &sz, &nm) != noErr || !nm) return;
+    std::string name = [(__bridge NSString*)nm UTF8String] ?: "";
+    CFRelease(nm);
+    if (!ContainsNoCase(name, devName.c_str()) && !ContainsNoCase(devName, name.c_str())) return;
+    Float32 v = (Float32)std::min(1.0, std::max(0.0, frac));
+    AudioObjectPropertyAddress va = {'vmvc', kAudioDevicePropertyScopeOutput, kAudioObjectPropertyElementMain};
+    AudioObjectSetPropertyData(d, &va, 0, nullptr, sizeof v, &v);
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -291,7 +312,13 @@ struct Engine
         if ([cmd isEqualToString:@"mode"]) SetNoise(I(@"mode"), m[@"voice"] ? (B(@"voice") ? 1 : 0) : -1, -1);
         else if ([cmd isEqualToString:@"ambient"]) SetNoise(-1, -1, I(@"value"));
         else if ([cmd isEqualToString:@"voice"]) SetNoise(-1, B(@"on") ? 1 : 0, -1);
-        else if ([cmd isEqualToString:@"volume"]) mdrHeadphonesSetPlaybackVolume(H, (uint32_t)std::max(0, I(@"value")));
+        else if ([cmd isEqualToString:@"volume"])
+        {
+            int32_t lo = 0, hi = 30; Value(MDR_VALUE_PLAYBACK_VOLUME_MIN, &lo); Value(MDR_VALUE_PLAYBACK_VOLUME_MAX, &hi);
+            int v = std::max((int)lo, std::min((int)hi, I(@"value")));
+            mdrHeadphonesSetPlaybackVolume(H, (uint32_t)v);
+            SetMacVolumeIfOutput(devName, (double)(v - lo) / std::max(1, (int)(hi - lo)));
+        }
         else if ([cmd isEqualToString:@"play"])
         {
             NSString* a = m[@"action"]; MDRPlaybackCommand c{};
@@ -517,6 +544,9 @@ struct Engine
 @property(strong) NSWindow* window;
 @property(strong) WKWebView* web;
 @property(strong) NSTimer* timer;
+@property(strong) WKWebView* mini;
+@property(strong) NSStatusItem* status;
+@property(strong) NSPopover* pop;
 @end
 
 static Engine gEngine;
@@ -550,9 +580,39 @@ static double gLastPush = 0;
     [self.web loadFileURL:ui allowingReadAccessToURL:[ui URLByDeletingLastPathComponent]];
     [self.window makeKeyAndOrderFront:nil];
 
+    // Menu bar control panel
+    WKWebViewConfiguration* cfg2 = [[WKWebViewConfiguration alloc] init];
+    [cfg2.userContentController addScriptMessageHandler:self name:@"mdr"];
+    self.mini = [[WKWebView alloc] initWithFrame:NSMakeRect(0, 0, 420, 640) configuration:cfg2];
+    [self.mini setValue:@NO forKey:@"drawsBackground"];
+    NSURL* mu = [NSURL URLWithString:[ui.absoluteString stringByAppendingString:@"?mini"]];
+    [self.mini loadFileURL:mu allowingReadAccessToURL:[ui URLByDeletingLastPathComponent]];
+    NSViewController* vc = [[NSViewController alloc] init];
+    vc.view = self.mini;
+    self.pop = [[NSPopover alloc] init];
+    self.pop.contentViewController = vc;
+    self.pop.contentSize = NSMakeSize(420, 640);
+    self.pop.behavior = NSPopoverBehaviorTransient;
+    self.pop.appearance = [NSAppearance appearanceNamed:NSAppearanceNameDarkAqua];
+    self.status = [[NSStatusBar systemStatusBar] statusItemWithLength:NSVariableStatusItemLength];
+    NSImage* ic = [NSImage imageWithSystemSymbolName:@"headphones" accessibilityDescription:@"Headphones"];
+    self.status.button.image = ic;
+    self.status.button.target = self;
+    self.status.button.action = @selector(togglePop:);
+
     gEngine.Start();
     self.timer = [NSTimer timerWithTimeInterval:0.02 target:self selector:@selector(tick) userInfo:nil repeats:YES];
     [[NSRunLoop mainRunLoop] addTimer:self.timer forMode:NSRunLoopCommonModes];
+}
+- (void)togglePop:(id)sender
+{
+    if (self.pop.shown) [self.pop close];
+    else { [self.pop showRelativeToRect:self.status.button.bounds ofView:self.status.button preferredEdge:NSRectEdgeMinY]; [NSApp activateIgnoringOtherApps:YES]; }
+}
+- (BOOL)applicationShouldHandleReopen:(NSApplication*)app hasVisibleWindows:(BOOL)flag
+{
+    [self.window makeKeyAndOrderFront:nil];
+    return YES;
 }
 - (void)tick
 {
@@ -567,6 +627,7 @@ static double gLastPush = 0;
             gLastJSON = j;
             NSString* js = [NSString stringWithFormat:@"window.onState&&window.onState(%s)", j.c_str()];
             [self.web evaluateJavaScript:js completionHandler:nil];
+            [self.mini evaluateJavaScript:js completionHandler:nil];
         }
     }
 }
@@ -574,7 +635,7 @@ static double gLastPush = 0;
 {
     if ([msg.body isKindOfClass:[NSDictionary class]]) { gEngine.Handle(msg.body); gLastPush = 0; }
 }
-- (BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication*)a { return YES; }
+- (BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication*)a { return NO; }
 - (void)applicationWillTerminate:(NSNotification*)n { gEngine.Teardown(); }
 @end
 

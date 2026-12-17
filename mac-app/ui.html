@@ -83,6 +83,17 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
   box-shadow:0 2px 10px rgba(0,0,0,.5);cursor:grab;transition:transform .12s}
 input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}
 
+
+.bar{position:relative;height:60px;border-radius:30px;background:rgba(255,255,255,.1);overflow:hidden;cursor:pointer;touch-action:none;
+  display:flex;align-items:center;padding:0 24px;border:1px solid var(--line)}
+.bar.big{height:92px;border-radius:46px;background:linear-gradient(#3c3c3f,#2a2a2d)}
+.bar .fill{position:absolute;left:0;top:0;bottom:0;width:50%;background:linear-gradient(90deg,#f3f3f6,#fff);border-radius:inherit;
+  box-shadow:0 0 30px rgba(255,255,255,.25)}
+.bar.drag .fill{transition:none}.bar:not(.drag) .fill{transition:width .25s ease}
+.bar .bi,.bar .bl,.bar .bt{position:relative;z-index:1;mix-blend-mode:difference;color:#fff}
+.bar .bt{margin-left:auto;font-weight:700;font-size:22px;font-variant-numeric:tabular-nums}
+.bar .bl{font-weight:650;font-size:17px}
+.bar.big .bi{margin-right:6px}
 .grid{display:grid;gap:12px}
 .g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
 @media(max-width:760px){.g4{grid-template-columns:repeat(2,1fr)}.hphones{display:none}.g3{grid-template-columns:1fr}}
@@ -147,6 +158,22 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}
 .hide{display:none!important}
 .amb{margin-top:12px}
 .amb .vol{min-width:0}
+
+body.mini .wrap{padding:16px 14px 18px}
+body.mini .hero{min-height:0;padding:16px 18px;border-radius:20px}
+body.mini .hphones{display:none}
+body.mini .name{font-size:28px;margin:4px 0 10px}
+body.mini .chips{gap:6px 12px;font-size:13px}
+body.mini .tabs{margin:12px 2px 12px}
+body.mini .tab{padding:9px 12px;font-size:14px}
+body.mini h2{font-size:17px;margin:18px 2px 10px}
+body.mini .g3,body.mini .g4{grid-template-columns:1fr 1fr}
+body.mini .mode{min-height:0;padding:14px;gap:10px}
+body.mini .mode b{font-size:15px}body.mini .mode .ic{width:32px;height:32px;flex-basis:32px}
+body.mini .mode .tick{display:none!important}
+body.mini .scene{padding:12px;gap:10px}body.mini .scene .ic{width:32px;height:32px;flex-basis:32px}
+body.mini .scene b{font-size:15px}
+body.mini .bar.big{height:76px;border-radius:38px}
 </style>
 </head>
 <body>
@@ -211,12 +238,10 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}
         <button class="icb play" id="playBtn" data-a="toggle"></button>
         <button class="icb" data-a="next"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M15.6 5H18v14h-2.4zM4 5v14l10.5-7z"/></svg></button>
       </div>
-      <div class="vol">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z" fill="#fff"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>
-        <input type="range" id="vol" min="0" max="30" value="10">
-        <b id="volTx">0</b>
-      </div>
     </div>
+    <div class="bar big" id="volBar" style="margin-top:12px"><div class="fill"></div>
+      <svg class="bi" width="34" height="34" viewBox="0 0 24 24" fill="#fff"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+      <span class="bt" id="volTx">0</span></div>
 
     <h2>Sound mode</h2>
     <div class="grid g3" id="modes">
@@ -225,8 +250,7 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}
       <button class="mode" data-m="0"><svg class="ic" viewBox="0 0 48 48" fill="none" stroke="#cbd5e1" stroke-width="3.5" stroke-linecap="round"><path d="M24 6v18"/><path d="M14 12a15 15 0 1 0 20 0"/></svg><div><b>Off</b><small>Normal listening</small></div><span class="tick"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#c026d3" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span></button>
     </div>
     <div class="card amb hide" id="ambBox">
-      <div class="vol"><span style="font-weight:650;min-width:120px">Outside sound</span>
-        <input type="range" id="amb" min="0" max="20" value="20"><b id="ambTx">20</b></div>
+      <div class="bar" id="ambBar"><div class="fill"></div><span class="bl">Outside sound</span><span class="bt" id="ambTx">20</span></div>
       <div class="row" style="margin:14px 0 0;background:var(--card2)"><div><b>Focus on voices</b><small>Make people easier to hear</small></div><button class="sw" id="voice"></button></div>
     </div>
 
@@ -292,6 +316,7 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}
 
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+if(location.search.includes('mini'))document.body.classList.add('mini');
 const bridge = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.mdr;
 const DEMO = !bridge;
 let S = {status:'idle'};            // latest state from the engine
@@ -312,18 +337,24 @@ $$('[data-a]').forEach(b=>b.onclick=()=>{
   if(a==='toggle'){const pl=val('playing',S.playing);setHold('playing',!pl,1500);send({cmd:'play',action:pl?'pause':'play'});render()}
   else send({cmd:'play',action:a});
 });
-let vt=0; const vol=$('#vol');
-vol.oninput=()=>{setHold('vol',+vol.value,1500);$('#volTx').textContent=vol.value;vol.style.setProperty('--v',(vol.value-vol.min)/(vol.max-vol.min)*100+'%');
-  const n=Date.now();if(n-vt>70){vt=n;send({cmd:'volume',value:+vol.value})}};
-vol.onchange=()=>send({cmd:'volume',value:+vol.value});
+function makeBar(el,onChange){
+  const st={min:0,max:30,v:0,drag:false,last:0};
+  const frac=e=>{const r=el.getBoundingClientRect();return Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))};
+  const apply=(e,fin)=>{const v=Math.round(st.min+frac(e)*(st.max-st.min));st.v=v;paint();const n=Date.now();
+    if(fin||n-st.last>80){st.last=n;onChange(v,fin)}};
+  const paint=()=>{const f=(st.v-st.min)/Math.max(1,st.max-st.min);el.firstElementChild.style.width=(f*100)+'%'};
+  el.addEventListener('pointerdown',e=>{st.drag=true;el.classList.add('drag');el.setPointerCapture(e.pointerId);apply(e,false)});
+  el.addEventListener('pointermove',e=>{if(st.drag)apply(e,false)});
+  const end=e=>{if(!st.drag)return;st.drag=false;el.classList.remove('drag');apply(e,true)};
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+  return {st,set(min,max,v){st.min=min;st.max=max;if(!st.drag){st.v=v;paint()}}};
+}
+const volBar=makeBar($('#volBar'),(v)=>{setHold('vol',v,3500);$('#volTx').textContent=v;send({cmd:'volume',value:v})});
+const ambBar=makeBar($('#ambBar'),(v)=>{setHold('amb',v);$('#ambTx').textContent=v;send({cmd:'ambient',value:v})});
+$('#voice').onclick=()=>{const v=!val('voice',S.voice);setHold('voice',v);send({cmd:'voice',on:v});render()};
 
 $$('#modes .mode').forEach(b=>b.onclick=()=>{const m=+b.dataset.m;setHold('mode',m);setHold('scene',null,0);send({cmd:'mode',mode:m});
   toast(['Noise control off','Noise Cancelling on','Ambient Sound on'][m]);render()});
-const amb=$('#amb'); let at=0;
-amb.oninput=()=>{setHold('amb',+amb.value);$('#ambTx').textContent=amb.value;amb.style.setProperty('--v',(amb.value-amb.min)/(amb.max-amb.min)*100+'%');
-  const n=Date.now();if(n-at>90){at=n;send({cmd:'ambient',value:+amb.value})}};
-amb.onchange=()=>send({cmd:'ambient',value:+amb.value});
-$('#voice').onclick=()=>{const v=!val('voice',S.voice);setHold('voice',v);send({cmd:'voice',on:v});render()};
 
 const SCENES={
  gym:{name:'Gym mode',run(){send({cmd:'mode',mode:1,voice:false});send({cmd:'speak',on:false});if(S.ult&&S.ult.available)send({cmd:'ult',mode:1});else{const b=(S.eq&&S.eq.presets||[]).find(p=>/bass/i.test(p.name));if(b)send({cmd:'eq',preset:b.id})}}},
@@ -366,16 +397,14 @@ function render(){
   if(S.codec){$('#cCodec').classList.remove('hide');$('#codec').textContent=S.codec}
   // playback
   const pl=val('playing',S.playing);$('#playBtn').innerHTML=pl?PAUSE:PLAY;
-  if(S.volume){vol.min=S.volume.min;vol.max=S.volume.max;const v=val('vol',S.volume.v);if(document.activeElement!==vol)vol.value=v;
-    $('#volTx').textContent=vol.value;vol.style.setProperty('--v',(vol.value-vol.min)/(vol.max-vol.min||1)*100+'%')}
+  if(S.volume){const v=val('vol',S.volume.v);volBar.set(S.volume.min,S.volume.max,v);$('#volTx').textContent=Math.round((v-S.volume.min)/Math.max(1,S.volume.max-S.volume.min)*100)+'%'}
   // modes
   const mode=val('mode',S.mode), scene=val('scene',null);
   const nc=S.features&&S.features.nc, as=S.features&&S.features.asm;
   $$('#modes .mode').forEach(b=>{const m=+b.dataset.m;b.classList.toggle('on',m===mode);
     b.classList.toggle('hide',(m===1&&nc===false)||(m===2&&as===false))});
   const ambOn=mode===2&&S.ambient;$('#ambBox').classList.toggle('hide',!ambOn);
-  if(S.ambient){amb.min=S.ambient.min;amb.max=S.ambient.max;if(document.activeElement!==amb)amb.value=val('amb',S.ambient.v);
-    $('#ambTx').textContent=amb.value;amb.style.setProperty('--v',(amb.value-amb.min)/(amb.max-amb.min||1)*100+'%')}
+  if(S.ambient){const v=val('amb',S.ambient.v);ambBar.set(S.ambient.min,S.ambient.max,v);$('#ambTx').textContent=v}
   $('#voice').classList.toggle('on',!!val('voice',S.voice));
   $$('#scenes .scene').forEach(b=>{const k=b.dataset.s;
     let on=false;
