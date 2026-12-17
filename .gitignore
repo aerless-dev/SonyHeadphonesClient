@@ -561,3 +561,4 @@ build-*/
 /client/Platform/Android/.gradle/
 /client/Platform/Android/app/.cxx/
 /client/Platform/Android/local.properties
+mac-app/Headphone Control.app/

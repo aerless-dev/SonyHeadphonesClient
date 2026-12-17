@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Headphones</title>
+<style>
+:root{
+  --bg:#0a0a12; --card:#14141f; --card2:#1a1a28; --line:rgba(255,255,255,.07);
+  --txt:#f4f4fb; --dim:#9a9ab3; --p1:#8b5cf6; --p2:#c026d3; --p3:#22d3ee;
+  --grad:linear-gradient(135deg,#7c3aed 0%,#c026d3 100%);
+  --ok:#22c55e; --warn:#f59e0b;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);
+  font:15px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(900px 500px at 85% -10%,rgba(139,92,246,.16),transparent 60%),
+             radial-gradient(700px 500px at -10% 40%,rgba(34,211,238,.07),transparent 60%)}
+.wrap{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:max(44px,env(safe-area-inset-top)) 22px 40px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+svg{display:block}
+
+/* ------- hero ------- */
+.hero{position:relative;overflow:hidden;border-radius:26px;min-height:230px;padding:30px 34px;
+  background:linear-gradient(120deg,#120d2b 0%,#2a0f4a 45%,#0f2a55 100%);
+  border:1px solid var(--line);box-shadow:0 30px 70px -30px rgba(124,58,237,.55)}
+.hero .waves{position:absolute;inset:-20%;opacity:.9;filter:blur(.2px);
+  background:
+   radial-gradient(500px 220px at 70% 40%,rgba(255,80,160,.55),transparent 65%),
+   radial-gradient(520px 260px at 90% 90%,rgba(56,189,248,.55),transparent 65%),
+   radial-gradient(420px 240px at 55% 10%,rgba(168,85,247,.5),transparent 65%);
+  animation:drift 14s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(-3%,2%,0) scale(1.06)}}
+.hero .stripes{position:absolute;inset:0;opacity:.35;mix-blend-mode:screen;
+  background:repeating-linear-gradient(115deg,transparent 0 14px,rgba(255,255,255,.07) 14px 15px)}
+.hero-in{position:relative;display:flex;justify-content:space-between;align-items:center;gap:20px}
+.status{display:flex;align-items:center;gap:9px;font-size:15px;color:#e8e8ff}
+.dot{width:11px;height:11px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(34,197,94,.7);animation:pulse 2s infinite}
+.dot.off{background:#ef4444;animation:none;box-shadow:none}.dot.busy{background:var(--warn)}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+.name{font-size:clamp(38px,7vw,60px);font-weight:800;letter-spacing:-.02em;margin:8px 0 16px;line-height:1;
+  text-shadow:0 6px 30px rgba(0,0,0,.35)}
+.chips{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.chip{display:flex;align-items:center;gap:8px;font-size:15px;padding-right:14px;border-right:1px solid rgba(255,255,255,.18)}
+.chip:last-child{border:0;padding:0}
+.chip.codec span{border:1.5px solid rgba(255,255,255,.7);border-radius:9px;padding:1px 9px;font-weight:600;font-size:14px}
+.batt{width:34px;height:17px;border:2px solid #fff;border-radius:5px;position:relative;padding:1.5px}
+.batt::after{content:"";position:absolute;right:-5px;top:3px;width:3px;height:7px;background:#fff;border-radius:0 2px 2px 0}
+.batt i{display:block;height:100%;border-radius:2px;background:var(--ok);transition:width .6s}
+.batt.low i{background:#ef4444}
+.hphones{flex:0 0 auto;width:min(40%,330px);filter:drop-shadow(0 20px 30px rgba(0,0,0,.5));animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px) rotate(-1.2deg)}}
+.syncbtn{cursor:pointer}.syncbtn.spin svg{animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ------- tabs ------- */
+.tabs{display:flex;gap:6px;margin:20px 4px 18px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{padding:12px 18px;color:var(--dim);font-weight:600;position:relative;white-space:nowrap;transition:color .2s}
+.tab:hover{color:#fff}.tab.on{color:#fff}
+.tab.on::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:3px;border-radius:3px;background:var(--grad)}
+.page{display:none;animation:fade .25s ease}.page.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+
+h2{font-size:21px;margin:26px 4px 12px;font-weight:750;letter-spacing:-.01em}
+h2:first-child{margin-top:4px}
+.sub{color:var(--dim);font-size:13.5px;margin:-6px 4px 12px}
+
+/* ------- cards / buttons ------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 18px}
+.np{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.ctl{display:flex;align-items:center;gap:14px}
+.icb{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;transition:transform .12s,background .2s}
+.icb:hover{background:rgba(255,255,255,.08)}.icb:active{transform:scale(.9)}
+.play{width:62px;height:62px;background:var(--grad);box-shadow:0 10px 26px -6px rgba(192,38,211,.7)}
+.play:hover{background:var(--grad);filter:brightness(1.12)}
+.vol{display:flex;align-items:center;gap:14px;flex:1;min-width:260px}
+.vol b{width:46px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:8px;border-radius:8px;outline:0;
+  background:linear-gradient(90deg,#8b5cf6,#ec4899) 0/var(--v,50%) 100% no-repeat,rgba(255,255,255,.12)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;
+  box-shadow:0 2px 10px rgba(0,0,0,.5);cursor:grab;transition:transform .12s}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}
+
+.grid{display:grid;gap:12px}
+.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+@media(max-width:760px){.g4{grid-template-columns:repeat(2,1fr)}.hphones{display:none}.g3{grid-template-columns:1fr}}
+.mode{position:relative;display:flex;align-items:center;gap:16px;padding:22px 22px;border-radius:20px;text-align:left;
+  background:var(--card);border:1px solid var(--line);transition:transform .15s,border-color .2s,background .2s,box-shadow .3s;min-height:96px}
+.mode:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.18)}
+.mode:active{transform:scale(.98)}
+.mode .ic{width:46px;height:46px;flex:0 0 46px}
+.mode b{font-size:18px;font-weight:700}
+.mode small{display:block;color:var(--dim);font-size:12.5px;margin-top:2px;font-weight:500}
+.mode.on{background:var(--grad);border-color:transparent;box-shadow:0 18px 40px -14px rgba(192,38,211,.75)}
+.mode.on small{color:rgba(255,255,255,.85)}
+.mode .tick{position:absolute;right:16px;top:50%;margin-top:-14px;width:28px;height:28px;border-radius:50%;background:#fff;
+  display:none;place-items:center}
+.mode.on .tick{display:grid}
+.scene{display:flex;align-items:center;gap:14px;padding:18px;border-radius:20px;text-align:left;background:var(--card);
+  border:1px solid var(--line);transition:transform .15s,border-color .2s,box-shadow .3s}
+.scene:hover{transform:translateY(-2px)}.scene:active{transform:scale(.97)}
+.scene.on{border-color:var(--c);box-shadow:0 0 0 1px var(--c) inset,0 12px 30px -14px var(--c)}
+.scene .ic{width:44px;height:44px;flex:0 0 44px;color:var(--c)}
+.scene b{display:block;font-size:17px;font-weight:700}
+.scene small{color:var(--dim);font-size:12.5px;font-weight:500}
+
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 18px;background:var(--card);
+  border:1px solid var(--line);border-radius:18px;margin-bottom:10px}
+.row b{font-weight:650;font-size:16px}.row small{display:block;color:var(--dim);font-size:13px;margin-top:2px}
+.sw{position:relative;width:54px;height:32px;border-radius:32px;background:rgba(255,255,255,.14);transition:background .2s;flex:0 0 54px}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;
+  transition:transform .2s cubic-bezier(.3,1.4,.5,1);box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.sw.on{background:var(--grad)}.sw.on::after{transform:translateX(22px)}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.pill{padding:11px 18px;border-radius:999px;background:var(--card2);border:1px solid var(--line);font-weight:600;font-size:14.5px;
+  transition:all .15s}
+.pill:hover{border-color:rgba(255,255,255,.25)}.pill:active{transform:scale(.95)}
+.pill.on{background:var(--grad);border-color:transparent;box-shadow:0 8px 20px -8px rgba(192,38,211,.8)}
+.bigseg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bigseg .pill{padding:18px 10px;text-align:center;font-size:16px;border-radius:16px}
+.bigseg .pill small{display:block;font-weight:500;color:var(--dim);font-size:12px;margin-top:3px}
+.bigseg .pill.on small{color:rgba(255,255,255,.85)}
+
+.dev{display:flex;align-items:center;gap:16px;padding:16px 18px;border-radius:18px;background:var(--card);
+  border:1px solid var(--line);margin-bottom:10px;transition:border-color .2s}
+.dev.play{border-color:#8b5cf6;box-shadow:0 0 0 1px #8b5cf6 inset}
+.dev .di{width:48px;height:48px;border-radius:14px;background:var(--card2);display:grid;place-items:center;flex:0 0 48px}
+.dev .tx{flex:1;min-width:0}.dev b{display:block;font-size:16.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dev small{color:var(--dim);font-size:13px}
+.btn{padding:12px 20px;border-radius:14px;background:var(--grad);font-weight:700;box-shadow:0 10px 24px -10px rgba(192,38,211,.8);
+  transition:transform .12s,filter .2s}
+.btn:hover{filter:brightness(1.12)}.btn:active{transform:scale(.95)}
+.btn.ghost{background:var(--card2);box-shadow:none;border:1px solid var(--line)}
+.btn.danger{background:#7f1d1d}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:rgba(34,197,94,.15);color:#4ade80;margin-left:8px}
+.tag.p{background:rgba(139,92,246,.2);color:#c4b5fd}
+
+.empty{text-align:center;padding:60px 20px}
+.empty h3{font-size:26px;margin:18px 0 8px}.empty p{color:var(--dim);max-width:420px;margin:0 auto 22px}
+.scan{max-width:520px;margin:0 auto;text-align:left}
+.ring{width:84px;height:84px;margin:0 auto;border-radius:50%;border:5px solid rgba(255,255,255,.1);border-top-color:#a855f7;animation:spin 1s linear infinite}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,40px);opacity:0;background:#1f1f31;border:1px solid rgba(255,255,255,.15);
+  padding:12px 20px;border-radius:99px;font-weight:600;transition:all .3s;z-index:9;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.hide{display:none!important}
+.amb{margin-top:12px}
+.amb .vol{min-width:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="waves"></div><div class="stripes"></div>
+    <div class="hero-in">
+      <div>
+        <div class="status"><span class="dot off" id="dot"></span><span id="stat">Looking for your headphones…</span></div>
+        <div class="name" id="name">Headphones</div>
+        <div class="chips">
+          <div class="chip hide" id="cBatt"><div class="batt" id="batt"><i style="width:0"></i></div><span id="battTx"></span></div>
+          <div class="chip"><svg width="18" height="20" viewBox="0 0 18 20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5l12 10-6 5V0l6 5L3 15"/></svg>Bluetooth</div>
+          <div class="chip codec hide" id="cCodec"><span id="codec">AAC</span></div>
+          <div class="chip syncbtn" id="sync"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2M3 12a9 9 0 0 1 15.5-6.2"/><path d="M21 4v5h-5M3 20v-5h5"/></svg>Sync</div>
+        </div>
+      </div>
+      <svg class="hphones" viewBox="0 0 320 300" fill="none">
+        <defs>
+          <linearGradient id="hb" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3b3b52"/><stop offset="1" stop-color="#0d0d16"/></linearGradient>
+          <linearGradient id="hc" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#55557a"/><stop offset=".5" stop-color="#1b1b2c"/><stop offset="1" stop-color="#08080f"/></linearGradient>
+          <radialGradient id="hg" cx=".35" cy=".3" r=".8"><stop stop-color="#7a7ab0" stop-opacity=".9"/><stop offset="1" stop-color="#0b0b14" stop-opacity="0"/></radialGradient>
+          <linearGradient id="ha" x1="0" x2="1"><stop stop-color="#ec4899"/><stop offset="1" stop-color="#38bdf8"/></linearGradient>
+        </defs>
+        <path d="M58 168C42 62 110 18 160 18s118 44 102 150" stroke="url(#hb)" stroke-width="22" stroke-linecap="round"/>
+        <path d="M58 168C42 62 110 18 160 18s118 44 102 150" stroke="rgba(255,255,255,.18)" stroke-width="3" stroke-linecap="round" transform="translate(0,-6)"/>
+        <rect x="26" y="128" width="78" height="138" rx="38" fill="url(#hc)"/>
+        <rect x="26" y="128" width="78" height="138" rx="38" fill="url(#hg)"/>
+        <rect x="216" y="128" width="78" height="138" rx="38" fill="url(#hc)"/>
+        <rect x="216" y="128" width="78" height="138" rx="38" fill="url(#hg)"/>
+        <ellipse cx="65" cy="197" rx="20" ry="46" fill="#07070d" opacity=".55"/>
+        <ellipse cx="255" cy="197" rx="20" ry="46" fill="#07070d" opacity=".55"/>
+        <rect x="244" y="170" width="7" height="46" rx="3.5" fill="url(#ha)"/>
+        <rect x="69" y="170" width="7" height="46" rx="3.5" fill="url(#ha)" opacity=".7"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- NOT CONNECTED -->
+  <div id="disc" class="empty hide">
+    <div class="ring"></div>
+    <h3 id="discT">Looking for your headphones…</h3>
+    <p id="discP">Turn them on and make sure they are connected to this device in Bluetooth settings. This screen fills in by itself.</p>
+    <div class="scan" id="scan"></div>
+  </div>
+
+  <div id="main" class="hide">
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-p="home">Home</button>
+    <button class="tab" data-p="sound">Sound</button>
+    <button class="tab" data-p="devices">Devices</button>
+    <button class="tab" data-p="settings">Settings</button>
+  </div>
+
+  <!-- HOME -->
+  <div class="page on" id="p-home">
+    <div class="card np">
+      <div class="ctl">
+        <button class="icb" data-a="prev"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M6 5h2.4v14H6zM20 5v14L9.5 12z"/></svg></button>
+        <button class="icb play" id="playBtn" data-a="toggle"></button>
+        <button class="icb" data-a="next"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M15.6 5H18v14h-2.4zM4 5v14l10.5-7z"/></svg></button>
+      </div>
+      <div class="vol">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z" fill="#fff"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>
+        <input type="range" id="vol" min="0" max="30" value="10">
+        <b id="volTx">0</b>
+      </div>
+    </div>
+
+    <h2>Sound mode</h2>
+    <div class="grid g3" id="modes">
+      <button class="mode" data-m="1"><svg class="ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M8 20v8M14 14v20M20 18v12M26 14v20M32 20v8M38 22v4"/><path d="M6 42 42 6" stroke-width="3.5"/></svg><div><b>Noise Cancelling</b><small>Silence the world</small></div><span class="tick"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#c026d3" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span></button>
+      <button class="mode" data-m="2"><svg class="ic" viewBox="0 0 48 48" fill="none" stroke="#22d3ee" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 22a9 9 0 1 1 18 0c0 6-6 7-6 13a5 5 0 0 1-10 0"/><path d="M22 22a3 3 0 0 1 6 0"/><path d="M38 14c3 3 3 9 0 12M42 10c5 6 5 14 0 20"/></svg><div><b>Ambient Sound</b><small>Hear what's around</small></div><span class="tick"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#c026d3" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span></button>
+      <button class="mode" data-m="0"><svg class="ic" viewBox="0 0 48 48" fill="none" stroke="#cbd5e1" stroke-width="3.5" stroke-linecap="round"><path d="M24 6v18"/><path d="M14 12a15 15 0 1 0 20 0"/></svg><div><b>Off</b><small>Normal listening</small></div><span class="tick"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#c026d3" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span></button>
+    </div>
+    <div class="card amb hide" id="ambBox">
+      <div class="vol"><span style="font-weight:650;min-width:120px">Outside sound</span>
+        <input type="range" id="amb" min="0" max="20" value="20"><b id="ambTx">20</b></div>
+      <div class="row" style="margin:14px 0 0;background:var(--card2)"><div><b>Focus on voices</b><small>Make people easier to hear</small></div><button class="sw" id="voice"></button></div>
+    </div>
+
+    <h2>Quick scenes</h2>
+    <div class="grid g4" id="scenes">
+      <button class="scene" data-s="gym" style="--c:#fb923c"><svg class="ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="16" width="7" height="16" rx="2"/><rect x="10" y="12" width="6" height="24" rx="2"/><rect x="32" y="12" width="6" height="24" rx="2"/><rect x="38" y="16" width="7" height="16" rx="2"/><path d="M16 24h16"/></svg><div><b>Gym</b><small>Max ANC + extra bass</small></div></button>
+      <button class="scene" data-s="commute" style="--c:#2dd4bf"><svg class="ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="5" width="30" height="31" rx="8"/><path d="M9 22h30"/><circle cx="17" cy="29" r="1.5" fill="currentColor"/><circle cx="31" cy="29" r="1.5" fill="currentColor"/><path d="m14 43 4-7M34 43l-4-7"/></svg><div><b>Commute</b><small>Block outside noise</small></div></button>
+      <button class="scene" data-s="talk" style="--c:#f472b6"><svg class="ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10h26a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H18l-8 7v-7H6a4 4 0 0 1-4-4V14a4 4 0 0 1 4-4z"/><circle cx="12" cy="20" r="1.4" fill="currentColor"/><circle cx="19" cy="20" r="1.4" fill="currentColor"/><circle cx="26" cy="20" r="1.4" fill="currentColor"/></svg><div><b>Talk</b><small>Focus on voices</small></div></button>
+      <button class="scene" data-s="aware" style="--c:#34d399"><svg class="ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><circle cx="24" cy="24" r="4" fill="currentColor"/><path d="M14 14a14 14 0 0 0 0 20M34 14a14 14 0 0 1 0 20M8 8a22 22 0 0 0 0 32M40 8a22 22 0 0 1 0 32"/></svg><div><b>Aware</b><small>Hear surroundings</small></div></button>
+    </div>
+  </div>
+
+  <!-- SOUND -->
+  <div class="page" id="p-sound">
+    <div id="ultBox" class="hide">
+      <h2>Bass boost</h2><div class="sub">Extra punch for workouts and music.</div>
+      <div class="bigseg" id="ult">
+        <button class="pill" data-u="0">Off<small>Natural</small></button>
+        <button class="pill" data-u="1">ULT 1<small>Powerful bass</small></button>
+        <button class="pill" data-u="2">ULT 2<small>Deep bass</small></button>
+      </div>
+    </div>
+    <div id="eqBox" class="hide">
+      <h2>Equalizer</h2><div class="sub">Pick a sound style.</div>
+      <div class="seg" id="eq"></div>
+    </div>
+    <div id="lisBox" class="hide">
+      <h2>Listening mode</h2>
+      <div class="seg" id="lis"></div>
+    </div>
+    <div id="dseeBox" class="hide">
+      <h2>Sound quality</h2>
+      <div class="row"><div><b>DSEE</b><small>Restores detail lost in compressed music</small></div><button class="sw" id="dsee"></button></div>
+    </div>
+    <div id="soundNone" class="sub hide">Sound options will appear here when your headphones report them.</div>
+  </div>
+
+  <!-- DEVICES -->
+  <div class="page" id="p-devices">
+    <h2>Use with all your devices</h2>
+    <div class="sub">Keep your phone and computer connected at the same time. Sound switches to whichever one plays.</div>
+    <div id="mpBox"></div>
+    <div id="devWrap" class="hide"><h2>Your devices</h2><div class="sub">Tap a device to play on it.</div></div>
+    <div id="devs"></div>
+    <div class="row hide" id="asBox"><div><b>Switch automatically</b><small>Headphones jump to whichever device starts playing</small></div><button class="sw" id="autosw"></button></div>
+    <div id="devNone" class="card hide" style="margin-top:6px"><b>How switching works on these headphones</b><div class="sub" style="margin:6px 0 0">Pair the headphones with each of your devices once (phone, Mac, tablet). With “Connect to 2 devices” on, two stay connected and the headphones play whichever one starts audio. If one doesn’t switch by itself, pause the other.</div></div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="page" id="p-settings">
+    <h2>Smart features</h2>
+    <div class="row hide" id="stcBox"><div><b>Speak-to-Chat</b><small>Music pauses when you start talking</small></div><button class="sw" id="stc"></button></div>
+    <div class="row hide" id="apBox"><div><b>Pause when taken off</b><small>Stops music when you remove the headphones</small></div><button class="sw" id="apause"></button></div>
+    <div class="row hide" id="vgBox"><div><b>Voice guidance</b><small>Spoken prompts like "Battery 80%"</small></div><button class="sw" id="vg"></button></div>
+    <div id="gsBox"></div>
+    <h2>Headphones</h2>
+    <div class="row"><div><b>Reconnect</b><small>Disconnect and connect again</small></div><button class="btn ghost" id="reconnect">Reconnect</button></div>
+    <div class="row hide" id="offBox"><div><b>Turn headphones off</b><small>Powers them down completely</small></div><button class="btn danger" id="poweroff">Turn off</button></div>
+  </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const bridge = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.mdr;
+const DEMO = !bridge;
+let S = {status:'idle'};            // latest state from the engine
+const hold = {};                    // optimistic overrides: key -> {v, until}
+function send(o){ if(bridge) bridge.postMessage(o); else demoSend(o); }
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),1800)}
+function setHold(k,v,ms=1800){hold[k]={v,until:Date.now()+ms}}
+function val(k,real){const h=hold[k];if(h&&h.until>Date.now())return h.v;return real}
+
+/* ---------- tabs ---------- */
+$$('.tab').forEach(t=>t.onclick=()=>{$$('.tab').forEach(x=>x.classList.toggle('on',x===t));$$('.page').forEach(p=>p.classList.toggle('on',p.id==='p-'+t.dataset.p))});
+
+/* ---------- controls ---------- */
+const PLAY='<svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>';
+const PAUSE='<svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+$$('[data-a]').forEach(b=>b.onclick=()=>{
+  const a=b.dataset.a;
+  if(a==='toggle'){const pl=val('playing',S.playing);setHold('playing',!pl,1500);send({cmd:'play',action:pl?'pause':'play'});render()}
+  else send({cmd:'play',action:a});
+});
+let vt=0; const vol=$('#vol');
+vol.oninput=()=>{setHold('vol',+vol.value,1500);$('#volTx').textContent=vol.value;vol.style.setProperty('--v',(vol.value-vol.min)/(vol.max-vol.min)*100+'%');
+  const n=Date.now();if(n-vt>70){vt=n;send({cmd:'volume',value:+vol.value})}};
+vol.onchange=()=>send({cmd:'volume',value:+vol.value});
+
+$$('#modes .mode').forEach(b=>b.onclick=()=>{const m=+b.dataset.m;setHold('mode',m);setHold('scene',null,0);send({cmd:'mode',mode:m});
+  toast(['Noise control off','Noise Cancelling on','Ambient Sound on'][m]);render()});
+const amb=$('#amb'); let at=0;
+amb.oninput=()=>{setHold('amb',+amb.value);$('#ambTx').textContent=amb.value;amb.style.setProperty('--v',(amb.value-amb.min)/(amb.max-amb.min)*100+'%');
+  const n=Date.now();if(n-at>90){at=n;send({cmd:'ambient',value:+amb.value})}};
+amb.onchange=()=>send({cmd:'ambient',value:+amb.value});
+$('#voice').onclick=()=>{const v=!val('voice',S.voice);setHold('voice',v);send({cmd:'voice',on:v});render()};
+
+const SCENES={
+ gym:{name:'Gym mode',run(){send({cmd:'mode',mode:1,voice:false});send({cmd:'speak',on:false});if(S.ult&&S.ult.available)send({cmd:'ult',mode:1});else{const b=(S.eq&&S.eq.presets||[]).find(p=>/bass/i.test(p.name));if(b)send({cmd:'eq',preset:b.id})}}},
+ commute:{name:'Commute mode',run(){send({cmd:'mode',mode:1,voice:false});send({cmd:'speak',on:false})}},
+ talk:{name:'Talk mode',run(){send({cmd:'mode',mode:2,voice:true});send({cmd:'ambient',value:S.ambient?S.ambient.max:20})}},
+ aware:{name:'Aware mode',run(){send({cmd:'mode',mode:2,voice:false});send({cmd:'ambient',value:S.ambient?S.ambient.max:20})}}
+};
+$$('#scenes .scene').forEach(b=>b.onclick=()=>{const k=b.dataset.s;SCENES[k].run();
+  const mm={gym:1,commute:1,talk:2,aware:2}[k];setHold('mode',mm);setHold('scene',k,6000);
+  if(k==='talk'||k==='aware')setHold('voice',k==='talk');toast(SCENES[k].name+' on');render()});
+
+$$('#ult .pill').forEach(b=>b.onclick=()=>{const m=+b.dataset.u;setHold('ult',m);send({cmd:'ult',mode:m});toast(['Bass boost off','ULT 1 bass boost','ULT 2 deep bass'][m]);render()});
+$('#dsee').onclick=()=>{const v=!val('dsee',S.dsee);setHold('dsee',v);send({cmd:'dsee',on:v});render()};
+$('#stc').onclick=()=>{const v=!val('stc',S.stc);setHold('stc',v);send({cmd:'speak',on:v});render()};
+$('#apause').onclick=()=>{const v=!val('apause',S.autoPause);setHold('apause',v);send({cmd:'autopause',on:v});render()};
+$('#vg').onclick=()=>{const v=!val('vg',S.voiceGuidance);setHold('vg',v);send({cmd:'voiceguide',on:v});render()};
+$('#autosw').onclick=()=>{const v=!val('autosw',S.autoSwitch);setHold('autosw',v);send({cmd:'autoswitch',on:v});toast(v?'Auto-switch on':'Auto-switch off');render()};
+$('#sync').onclick=()=>{send({cmd:'sync'});$('#sync').classList.add('spin');setTimeout(()=>$('#sync').classList.remove('spin'),1200)};
+$('#reconnect').onclick=()=>{send({cmd:'reconnect'});toast('Reconnecting…')};
+$('#poweroff').onclick=()=>{if(confirm('Turn the headphones off?'))send({cmd:'poweroff'})};
+
+/* ---------- render ---------- */
+const CODEC_DEF='';
+function render(){
+  const st=S.status, ready=st==='ready';
+  $('#dot').className='dot '+(ready?'':(st==='connecting'?'busy':'off'));
+  $('#stat').textContent=ready?'Connected':(st==='connecting'?'Connecting…':'Not connected');
+  $('#name').textContent=S.name||'Headphones';
+  $('#disc').classList.toggle('hide',ready);$('#main').classList.toggle('hide',!ready);
+  if(!ready){
+    $('#discT').textContent=st==='connecting'?'Connecting…':'Looking for your headphones…';
+    $('#discP').textContent=S.error?S.error:'Turn them on and connect them in Bluetooth settings. This screen fills in by itself.';
+    $('#scan').innerHTML=(S.scan||[]).map(d=>`<div class="dev"><div class="di">🎧</div><div class="tx"><b>${esc(d.name)}</b><small>Tap to connect</small></div><button class="btn" data-mac="${d.mac}">Connect</button></div>`).join('');
+    $$('#scan [data-mac]').forEach(b=>b.onclick=()=>{send({cmd:'connect',mac:b.dataset.mac});toast('Connecting…')});
+    $('#cBatt').classList.add('hide');$('#cCodec').classList.add('hide');return;
+  }
+  // battery / codec
+  if(S.battery!=null){$('#cBatt').classList.remove('hide');$('#battTx').textContent=S.battery+'%'+(S.charging?' ⚡':'');
+    const b=$('#batt');b.classList.toggle('low',S.battery<=20);b.firstElementChild.style.width=S.battery+'%'}
+  if(S.codec){$('#cCodec').classList.remove('hide');$('#codec').textContent=S.codec}
+  // playback
+  const pl=val('playing',S.playing);$('#playBtn').innerHTML=pl?PAUSE:PLAY;
+  if(S.volume){vol.min=S.volume.min;vol.max=S.volume.max;const v=val('vol',S.volume.v);if(document.activeElement!==vol)vol.value=v;
+    $('#volTx').textContent=vol.value;vol.style.setProperty('--v',(vol.value-vol.min)/(vol.max-vol.min||1)*100+'%')}
+  // modes
+  const mode=val('mode',S.mode), scene=val('scene',null);
+  const nc=S.features&&S.features.nc, as=S.features&&S.features.asm;
+  $$('#modes .mode').forEach(b=>{const m=+b.dataset.m;b.classList.toggle('on',m===mode);
+    b.classList.toggle('hide',(m===1&&nc===false)||(m===2&&as===false))});
+  const ambOn=mode===2&&S.ambient;$('#ambBox').classList.toggle('hide',!ambOn);
+  if(S.ambient){amb.min=S.ambient.min;amb.max=S.ambient.max;if(document.activeElement!==amb)amb.value=val('amb',S.ambient.v);
+    $('#ambTx').textContent=amb.value;amb.style.setProperty('--v',(amb.value-amb.min)/(amb.max-amb.min||1)*100+'%')}
+  $('#voice').classList.toggle('on',!!val('voice',S.voice));
+  $$('#scenes .scene').forEach(b=>{const k=b.dataset.s;
+    let on=false;
+    if(scene)on=scene===k; else on=(k==='commute'&&mode===1&&!(S.ult&&S.ult.mode>0))||(k==='gym'&&mode===1&&S.ult&&S.ult.mode>0)||(k==='talk'&&mode===2&&S.voice)||(k==='aware'&&mode===2&&!S.voice);
+    b.classList.toggle('on',on);
+    b.classList.toggle('hide',(k==='talk'||k==='aware')&&as===false)});
+  // sound tab
+  let any=false;
+  const hasU=S.ult&&S.ult.available;$('#ultBox').classList.toggle('hide',!hasU);any=any||hasU;
+  if(hasU){const u=val('ult',S.ult.mode);$$('#ult .pill').forEach(b=>b.classList.toggle('on',+b.dataset.u===u))}
+  const hasE=S.eq&&S.eq.presets&&S.eq.presets.length;$('#eqBox').classList.toggle('hide',!hasE);any=any||hasE;
+  if(hasE){const cur=val('eq',S.eq.preset);const h=S.eq.presets.map(p=>`<button class="pill ${p.id===cur?'on':''}" data-e="${p.id}">${esc(p.name)}</button>`).join('');
+    if($('#eq').dataset.h!==h+cur){$('#eq').innerHTML=h;$('#eq').dataset.h=h+cur;$$('#eq .pill').forEach(b=>b.onclick=()=>{setHold('eq',+b.dataset.e);send({cmd:'eq',preset:+b.dataset.e});toast(b.textContent+' sound');render()})}}
+  const hasL=S.listening&&S.listening.options&&S.listening.options.length;$('#lisBox').classList.toggle('hide',!hasL);any=any||hasL;
+  if(hasL){const cur=val('lis',S.listening.mode);const h=S.listening.options.map(p=>`<button class="pill ${p.id===cur?'on':''}" data-l="${p.id}">${esc(p.name)}</button>`).join('');
+    if($('#lis').dataset.h!==h){$('#lis').innerHTML=h;$('#lis').dataset.h=h;$$('#lis .pill').forEach(b=>b.onclick=()=>{setHold('lis',+b.dataset.l);send({cmd:'listening',mode:+b.dataset.l});render()})}
+    else $$('#lis .pill').forEach(b=>b.classList.toggle('on',+b.dataset.l===cur))}
+  $('#dseeBox').classList.toggle('hide',!S.dseeAvail);any=any||S.dseeAvail;$('#dsee').classList.toggle('on',!!val('dsee',S.dsee));
+  $('#soundNone').classList.toggle('hide',!!any);
+  // devices
+  const devs=S.devices||[];
+  $('#devs').innerHTML=devs.map(d=>`<div class="dev ${d.playing?'play':''}"><div class="di">${d.name.match(/iphone|phone|pixel|galaxy/i)?'📱':d.name.match(/mac|book|imac|pc|laptop/i)?'💻':'🔊'}</div>
+    <div class="tx"><b>${esc(d.name)}${d.playing?'<span class="tag p">Playing</span>':(d.connected?'<span class="tag">Connected</span>':'')}</b><small>${d.playing?'Sound comes from this device':(d.connected?'Ready to play':'Not connected')}</small></div>
+    ${d.playing?'':(d.connected?`<button class="btn" data-play="${d.mac}">Play here</button>`:`<button class="btn ghost" data-conn="${d.mac}">Connect</button>`)}</div>`).join('');
+  $$('#devs [data-play]').forEach(b=>b.onclick=()=>{send({cmd:'playon',mac:b.dataset.play});toast('Switching…')});
+  $$('#devs [data-conn]').forEach(b=>b.onclick=()=>{send({cmd:'pairconnect',mac:b.dataset.conn});toast('Connecting…')});
+  $('#devWrap').classList.toggle('hide',devs.length===0);
+  $('#devNone').classList.toggle('hide',devs.length>0||S.autoSwitch!=null);
+  $('#asBox').classList.toggle('hide',S.autoSwitch==null);$('#autosw').classList.toggle('on',!!val('autosw',S.autoSwitch));
+  // general settings (multipoint etc.)
+  const gen=S.general||[];
+  const isMP=g=>/2 devices|multipoint/i.test(g.name);
+  const rowFor=g=>{const v=val('gs'+g.index,g.value);
+    if(g.type==='bool')return `<div class="row"><div><b>${esc(g.name)}</b>${g.summary?`<small>${esc(g.summary)}</small>`:''}</div><button class="sw ${v?'on':''}" data-gb="${g.index}" ${g.writable?'':'disabled'}></button></div>`;
+    return `<div class="row" style="display:block"><b>${esc(g.name)}</b>${g.summary?`<small>${esc(g.summary)}</small>`:''}<div class="seg" style="margin-top:12px">${(g.options||[]).map((o,i)=>`<button class="pill ${i===v?'on':''}" data-gl="${g.index}" data-o="${i}">${esc(o)}</button>`).join('')}</div></div>`};
+  const mpH=gen.filter(isMP).map(rowFor).join(''), gsH=gen.filter(g=>!isMP(g)).map(rowFor).join('');
+  if($('#mpBox').dataset.h!==mpH){$('#mpBox').innerHTML=mpH;$('#mpBox').dataset.h=mpH}
+  const gsFull=gsH?'<h2>More settings</h2>'+gsH:'';
+  if($('#gsBox').dataset.h!==gsFull){$('#gsBox').innerHTML=gsFull;$('#gsBox').dataset.h=gsFull}
+  $$('[data-gb]').forEach(b=>b.onclick=()=>{const i=+b.dataset.gb,v=!b.classList.contains('on');setHold('gs'+i,v);send({cmd:'gs',index:i,on:v});render()});
+  $$('[data-gl]').forEach(b=>b.onclick=()=>{const i=+b.dataset.gl,o=+b.dataset.o;setHold('gs'+i,o);send({cmd:'gs',index:i,option:o});render()});
+  // settings
+  $('#stcBox').classList.toggle('hide',S.stc==null);$('#stc').classList.toggle('on',!!val('stc',S.stc));
+  $('#apBox').classList.toggle('hide',S.autoPause==null);$('#apause').classList.toggle('on',!!val('apause',S.autoPause));
+  $('#vgBox').classList.toggle('hide',S.voiceGuidance==null);$('#vg').classList.toggle('on',!!val('vg',S.voiceGuidance));
+  $('#offBox').classList.toggle('hide',!(S.features&&S.features.shutdown));
+}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+window.onState=function(s){S=s;render()};
+setInterval(render,600);
+
+/* ---------- demo mode (only when opened in a normal browser) ---------- */
+function demoSend(o){const D=S;
+  if(o.cmd==='mode'){D.mode=o.mode;D.voice=!!o.voice}
+  if(o.cmd==='volume')D.volume.v=o.value;
+  if(o.cmd==='play')D.playing=o.action==='play'||(o.action==='toggle'?!D.playing:D.playing);
+  if(o.cmd==='ult')D.ult.mode=o.mode;
+  if(o.cmd==='eq')D.eq.preset=o.preset;
+  if(o.cmd==='autoswitch')D.autoSwitch=o.on;
+  render()}
+if(DEMO){S={status:'ready',name:'ULT WEAR',battery:100,charging:false,codec:'AAC',playing:false,mode:1,voice:false,
+  volume:{v:9,min:0,max:30},ambient:{v:12,min:0,max:20},stc:false,autoPause:true,voiceGuidance:true,autoSwitch:true,
+  features:{nc:true,asm:true,shutdown:true},ult:{available:true,mode:0},
+  eq:{preset:0,presets:[{id:0,name:'Off'},{id:14,name:'Bass'},{id:12,name:'Vocal'},{id:13,name:'Treble'},{id:1,name:'Rock'},{id:2,name:'Pop'},{id:3,name:'Jazz'}]},
+  general:[{index:1,type:'bool',name:'Connect to 2 devices at once',summary:'Keep two devices connected and hear whichever plays.',writable:true,value:true},{index:2,type:'bool',name:'Hear yourself on calls',summary:'',writable:true,value:false}],
+  dseeAvail:true,dsee:true,listening:{mode:0,options:[{id:0,name:'Standard'},{id:3,name:'Voice Boost'}]},
+  devices:[{mac:'1',name:"Divyanshu's MacBook Air",connected:true,playing:true},{mac:'2',name:"Divyanshu's iPhone",connected:true,playing:false},{mac:'3',name:'macos’s Mac mini',connected:false,playing:false}]};
+  if(location.search.includes('disc'))S={status:'idle',scan:[{mac:'1',name:'ULT WEAR'}]};
+  render()}
+</script>
+</body>
+</html>

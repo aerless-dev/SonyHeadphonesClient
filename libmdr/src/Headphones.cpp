@@ -2814,9 +2814,14 @@ MDRResult mdrHeadphonesSetNoiseControl(MDRHeadphones* headphones, const MDRNoise
     state.mNcAsmAmbientLevel.stage(static_cast<int>(noiseControl->ambient_level));
     state.mNcAsmChangingAsmLevel.stage(noiseControl->changing_asm_level != MDR_FALSE);
     state.mNcAsmFocusOnVoice.stage(noiseControl->focus_on_voice != MDR_FALSE);
-    state.mNcAsmButtonFunction.stage(button);
-    state.mNcAsmAutoAsmEnabled.stage(noiseControl->adaptive_ambient != MDR_FALSE);
-    state.mNcAsmNoiseAdaptiveSensitivity.stage(sensitivity);
+    // Only send what actually changed: re-sending the button function with every mode change makes some devices
+    // (e.g. Sony ULT WEAR) drop the mode change.
+    if (button != state.mNcAsmButtonFunction.mCurrent)
+        state.mNcAsmButtonFunction.stage(button);
+    if ((noiseControl->adaptive_ambient != MDR_FALSE) != state.mNcAsmAutoAsmEnabled.mCurrent)
+        state.mNcAsmAutoAsmEnabled.stage(noiseControl->adaptive_ambient != MDR_FALSE);
+    if (sensitivity != state.mNcAsmNoiseAdaptiveSensitivity.mCurrent)
+        state.mNcAsmNoiseAdaptiveSensitivity.stage(sensitivity);
     return MDR_RESULT_OK;
 }
 

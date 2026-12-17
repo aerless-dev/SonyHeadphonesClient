@@ -438,6 +438,31 @@ namespace mdr
                 res.ambientSoundLevelValue = state.mNcAsmAmbientLevel.mSubmitted;
                 SendCommandACK(NcAsmSetParamAsmSeamless, res);
             }
+            else if (state.mModelName.find("ULT") != String::npos && state.mNcAsmMode.mSubmitted == NcAsmMode::NC)
+            {
+                // Sony ULT series (e.g. ULT WEAR) silently ignore the 7-byte form for Noise Cancelling / Off and
+                // expect an 8-byte one: [cmd, type, status, on/off, NC, 0x02, 0x00, 0x00].
+                UInt8 raw[8] = {static_cast<UInt8>(Command::NCASM_SET_PARAM),
+                                static_cast<UInt8>(NcAsmInquiredType::MODE_NC_ASM_DUAL_NC_MODE_SWITCH_AND_ASM_SEAMLESS),
+                                static_cast<UInt8>(ValueChangeStatus::CHANGED),
+                                static_cast<UInt8>(state.mNcAsmEnabled.mSubmitted ? NcAsmOnOffValue::ON
+                                                                                   : NcAsmOnOffValue::OFF),
+                                static_cast<UInt8>(NcAsmMode::NC),
+                                0x02,
+                                0x00,
+                                0x00};
+                int _retries;
+                const uint64_t _requestPacketId = mPacketCounter;
+                for (_retries = 0; _retries < mACKRetryCount; _retries++)
+                {
+                    SendCommandImpl(Span<const UInt8>{raw, raw + sizeof(raw)}, MDRDataType::DATA_MDR, mSeqNumber);
+                    int ackRes = co_await Await(AWAIT_ACK, _requestPacketId, mACKRetryTimeoutMS);
+                    if (ackRes == MDR_RESULT_OK)
+                        break;
+                }
+                if (_retries == mACKRetryCount)
+                    co_return SetLastError(MDR_RESULT_ERROR_TIMEOUT, "Timeout exceeded waiting for device to respond");
+            }
             else
             {
                 NcAsmSetParamModeNcDualModeSwitchAsmSeamless res;
