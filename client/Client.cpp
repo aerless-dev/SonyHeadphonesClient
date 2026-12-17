@@ -2576,10 +2576,221 @@ void DrawDeviceControlsAbout()
         ImGui::TreePop();
     }
 }
+// ---------------------------------------------------------------------------------------------------------------
+// Home: a plain, big-button screen. Everything here is a shortcut to settings that exist in the other tabs.
+// ---------------------------------------------------------------------------------------------------------------
+static bool BigButton(const char* label, bool active, float width, float height)
+{
+    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 18.0f);
+    if (active)
+    {
+        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.83f, 0.12f, 0.15f, 1.0f));
+        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.92f, 0.20f, 0.23f, 1.0f));
+        ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.70f, 0.08f, 0.11f, 1.0f));
+    }
+    const bool pressed = ImGui::Button(label, ImVec2(width, height));
+    if (active)
+        ImGui::PopStyleColor(3);
+    ImGui::PopStyleVar();
+    return pressed;
+}
+
+static bool ContainsNoCase(const char* haystack, const char* needle)
+{
+    std::string h = haystack ? haystack : "", n = needle;
+    for (auto& c : h) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    for (auto& c : n) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    return h.find(n) != std::string::npos;
+}
+
+void DrawDeviceControlsHome()
+{
+    const float gap = ImGui::GetStyle().ItemSpacing.x;
+    const float fullW = ImGui::GetContentRegionAvail().x;
+
+    MDRNoiseControl noise{};
+    const bool noiseAvailable = mdrHeadphonesGetNoiseControl(gDevice, MDR_PROPERTY_DESIRED, &noise) == MDR_RESULT_OK;
+    const bool supportNC = FeatureAvailable(MDR_FEATURE_NOISE_CANCELLING);
+    const bool supportASM = FeatureAvailable(MDR_FEATURE_AMBIENT_SOUND);
+    MDRSpeakToChat stc{};
+    const bool stcAvailable = FeatureAvailable(MDR_FEATURE_SPEAK_TO_CHAT) &&
+                              mdrHeadphonesGetSpeakToChat(gDevice, MDR_PROPERTY_DESIRED, &stc) == MDR_RESULT_OK;
+    const auto ambientRange =
+        GetRange(MDR_VALUE_AMBIENT_LEVEL_MIN, MDR_VALUE_AMBIENT_LEVEL_MAX, MDR_VALUE_AMBIENT_LEVEL_STEP);
+
+    auto setMode = [&](MDRNoiseMode mode, bool voice)
+    {
+        if (!noiseAvailable)
+            return;
+        noise.mode = mode;
+        noise.focus_on_voice = voice ? MDR_TRUE : MDR_FALSE;
+        if (mode == MDR_NOISE_MODE_AMBIENT && ambientRange)
+            noise.ambient_level = static_cast<uint32_t>(ambientRange->max);
+        mdrHeadphonesSetNoiseControl(gDevice, &noise);
+    };
+    auto setSpeakToChat = [&](bool on)
+    {
+        if (stcAvailable && (stc.enabled != MDR_FALSE) != on)
+        {
+            stc.enabled = on ? MDR_TRUE : MDR_FALSE;
+            mdrHeadphonesSetSpeakToChat(gDevice, &stc);
+        }
+    };
+
+    /* 1. Sound mode */
+    ImHeading("Sound mode", IM_FONTSIZE_HEADING);
+    {
+        int n = (supportNC ? 1 : 0) + (supportASM ? 1 : 0) + 1;
+        const float w = (fullW - gap * (n - 1)) / static_cast<float>(n);
+        bool first = true;
+        if (supportNC)
+        {
+            if (BigButton("Noise\nCancelling", noise.mode == MDR_NOISE_MODE_CANCELLING, w, 84))
+                setMode(MDR_NOISE_MODE_CANCELLING, false);
+            first = false;
+        }
+        if (supportASM)
+        {
+            if (!first) ImGui::SameLine();
+            if (BigButton("Ambient\nSound", noise.mode == MDR_NOISE_MODE_AMBIENT, w, 84))
+                setMode(MDR_NOISE_MODE_AMBIENT, false);
+            first = false;
+        }
+        if (!first) ImGui::SameLine();
+        if (BigButton("Off", noise.mode == MDR_NOISE_MODE_OFF, w, 84))
+            setMode(MDR_NOISE_MODE_OFF, false);
+    }
+    if (supportASM && noise.mode == MDR_NOISE_MODE_AMBIENT && ambientRange)
+    {
+        ImHeading("How much outside sound", IM_FONTSIZE_SUBHEADING);
+        ImGui::SetNextItemWidth(fullW);
+        int level = static_cast<int>(noise.ambient_level);
+        bool changed = false;
+        if (ImSliderIntRange("##HomeAmb", &level, *ambientRange))
+            noise.ambient_level = static_cast<uint32_t>(level), changed = true;
+        noise.changing_asm_level = changed && ImGui::IsItemActive();
+        if (ImGui::IsItemDeactivatedAfterEdit())
+            changed = true;
+        if (changed && noiseAvailable)
+            mdrHeadphonesSetNoiseControl(gDevice, &noise);
+    }
+
+    /* 2. Scenes */
+    ImGui::Dummy(ImVec2(0, 6));
+    ImHeading("Quick scenes", IM_FONTSIZE_HEADING);
+    {
+        const float w = (fullW - gap) / 2.0f;
+        if (BigButton("Gym\nMax noise cancelling + bass", false, w, 84))
+        {
+            setMode(MDR_NOISE_MODE_CANCELLING, false);
+            setSpeakToChat(false); // no accidental pauses while you grunt
+            const auto presets = GetEqualizerPresets();
+            MDREqualizer eq{};
+            if (mdrHeadphonesGetEqualizer(gDevice, MDR_PROPERTY_DESIRED, &eq) == MDR_RESULT_OK && eq.available != MDR_FALSE)
+                for (const auto& [id, name] : presets)
+                    if (ContainsNoCase(name.empty() ? FormatEqualizerPreset(id) : name.c_str(), "bass"))
+                    {
+                        mdrHeadphonesSetEqualizerPreset(gDevice, id);
+                        break;
+                    }
+        }
+        ImGui::SameLine();
+        if (BigButton("Commute\nBlock the noise", false, w, 84))
+        {
+            setMode(MDR_NOISE_MODE_CANCELLING, false);
+            setSpeakToChat(false);
+        }
+        if (supportASM)
+        {
+            if (BigButton("Talk\nHear people clearly", false, w, 84))
+                setMode(MDR_NOISE_MODE_AMBIENT, true);
+            ImGui::SameLine();
+            if (BigButton("Aware\nHear everything around", false, w, 84))
+                setMode(MDR_NOISE_MODE_AMBIENT, false);
+        }
+    }
+
+    /* 3. Volume + play */
+    ImGui::Dummy(ImVec2(0, 6));
+    MDRPlayback playback{};
+    mdrHeadphonesGetPlayback(gDevice, MDR_PROPERTY_DESIRED, &playback);
+    if (const auto range =
+            GetRange(MDR_VALUE_PLAYBACK_VOLUME_MIN, MDR_VALUE_PLAYBACK_VOLUME_MAX, MDR_VALUE_PLAYBACK_VOLUME_STEP))
+    {
+        ImHeading("Volume", IM_FONTSIZE_HEADING);
+        ImGui::SetNextItemWidth(fullW);
+        int volume = static_cast<int>(playback.volume);
+        if (ImSliderIntRange("##HomeVol", &volume, *range))
+            mdrHeadphonesSetPlaybackVolume(gDevice, static_cast<uint32_t>(volume));
+    }
+    {
+        const float w = (fullW - gap * 2) / 3.0f;
+        auto send = [](MDRPlaybackAction a)
+        {
+            MDRPlaybackCommand c{};
+            c.action = a;
+            mdrHeadphonesSendPlaybackCommand(gDevice, &c);
+        };
+        if (BigButton("Back", false, w, 64)) send(MDR_PLAYBACK_PREVIOUS);
+        ImGui::SameLine();
+        const bool playing = playback.status == MDR_PLAYBACK_PLAYING;
+        if (BigButton(playing ? "Pause" : "Play", playing, w, 64)) send(playing ? MDR_PLAYBACK_PAUSE : MDR_PLAYBACK_PLAY);
+        ImGui::SameLine();
+        if (BigButton("Next", false, w, 64)) send(MDR_PLAYBACK_NEXT);
+    }
+
+    /* 4. Devices: one tap to play on a connected device, and automatic switching */
+    if (FeatureAvailable(MDR_FEATURE_PAIRED_DEVICE_MANAGEMENT))
+    {
+        ImGui::Dummy(ImVec2(0, 6));
+        ImHeading("Your devices", IM_FONTSIZE_HEADING);
+        for (const MDRPairedDevice& dev : GetPairedDevices())
+        {
+            if (!dev.connected)
+                continue;
+            ImGui::PushID(dev.macAddress);
+            const std::string label = dev.playback_device ? std::string("Playing on ") + dev.name
+                                                           : std::string("Play on ") + dev.name;
+            if (BigButton(label.c_str(), dev.playback_device != MDR_FALSE, fullW, 56) && !dev.playback_device)
+            {
+                MDRPairedDeviceAction action{};
+                action.command = MDR_PAIRED_DEVICE_SELECT_PLAYBACK;
+                action.device_id = dev.macAddress;
+                action.device_id_size = static_cast<uint32_t>(std::strlen(dev.macAddress));
+                mdrHeadphonesSetPairedDevice(gDevice, &action);
+            }
+            ImGui::PopID();
+        }
+        if (FeatureAvailable(MDR_FEATURE_SOURCE_SWITCH_CONTROL))
+        {
+            MDRBoolean enabled = MDR_TRUE;
+            mdrHeadphonesGetSourceSwitchControl(gDevice, MDR_PROPERTY_DESIRED, &enabled);
+            bool autoSwitch = enabled != MDR_FALSE;
+            if (ImGui::Checkbox("Switch automatically to whichever device starts playing", &autoSwitch))
+                mdrHeadphonesSetSourceSwitchControl(gDevice, autoSwitch ? MDR_TRUE : MDR_FALSE);
+        }
+    }
+
+    /* 5. Simple switches */
+    if (stcAvailable)
+    {
+        ImGui::Dummy(ImVec2(0, 6));
+        ImHeading("Extras", IM_FONTSIZE_HEADING);
+        bool on = stc.enabled != MDR_FALSE;
+        if (ImGui::Checkbox("Speak-to-Chat (pause music when you talk)", &on))
+            setSpeakToChat(on);
+    }
+}
+
 void DrawDeviceControlsTabs()
 {
     if (ImGui::BeginTabBar("##Controls"))
     {
+        if (ImGui::BeginTabItem("Home"))
+        {
+            DrawDeviceControlsHome();
+            ImGui::EndTabItem();
+        }
         if (ImGui::BeginTabItem(TrLable(i18n::TextId::Playback)))
         {
             DrawDeviceControlsPlayback();
